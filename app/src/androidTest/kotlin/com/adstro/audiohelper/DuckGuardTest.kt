@@ -53,9 +53,11 @@ class DuckGuardTest {
 
   @Test
   fun withGuard_mediaIsNotDuckedAndStreamIsRestored() {
+    val ringerMode = audio.ringerMode
     shell("cmd notification allow_listener $listener")
     startMedia()
     waitFor("notification stream muted while media plays") { audio.isStreamMute(AudioManager.STREAM_NOTIFICATION) }
+    assertEquals("muting notifications changed the ringer mode", ringerMode, audio.ringerMode)
     val start = now()
     postNotification()
     waitFor("notification sound replayed over the media") { chimesSince(start) > 0 }

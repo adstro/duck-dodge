@@ -35,6 +35,7 @@ class DuckGuardService : NotificationListenerService() {
     }
 
   override fun onListenerConnected() {
+    activeNotifications.mapTo(alertedKeys) { it.key }
     audio.registerAudioPlaybackCallback(playbackCallback, handler)
     reconcile()
   }
@@ -47,12 +48,22 @@ class DuckGuardService : NotificationListenerService() {
 
   override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
     val isFirstPost = alertedKeys.add(sbn.key)
-    if (!NotificationMute.isHeld(this)) return
+    if (!NotificationMute.isHeld(this) || chime?.isPlaying == true) return
     if (!isFirstPost && sbn.notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0) return
+    if (sbn.notification.isAlertSuppressedByGroup()) return
     val ranking = Ranking().takeIf { rankingMap.getRanking(sbn.key, it) } ?: return
     if (ranking.importance < NotificationManager.IMPORTANCE_DEFAULT || !ranking.matchesInterruptionFilter()) return
-    // shortcut: ignores group alert behavior and the system's per-app sound rate limit; add them if chimes double up.
     ranking.channel?.sound?.let(::playChime)
+  }
+
+  private fun Notification.isAlertSuppressedByGroup(): Boolean {
+    if (group == null) return false
+    val isSummary = flags and Notification.FLAG_GROUP_SUMMARY != 0
+    return when (groupAlertBehavior) {
+      Notification.GROUP_ALERT_CHILDREN -> isSummary
+      Notification.GROUP_ALERT_SUMMARY -> !isSummary
+      else -> false
+    }
   }
 
   override fun onNotificationRemoved(sbn: StatusBarNotification) {
