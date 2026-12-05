@@ -1,4 +1,4 @@
-package com.adstro.audiohelper.ui.main
+package dev.adstro.duckdodge.ui.main
 
 import android.content.ComponentName
 import android.content.Context
@@ -27,10 +27,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.adstro.audiohelper.DuckGuardService
-import com.adstro.audiohelper.NotificationMute
-import com.adstro.audiohelper.R
-import com.adstro.audiohelper.ui.theme.AudioHelperTheme
+import dev.adstro.duckdodge.DuckGuardService
+import dev.adstro.duckdodge.NotificationMute
+import dev.adstro.duckdodge.R
+import dev.adstro.duckdodge.ui.theme.DuckDodgeTheme
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
@@ -85,5 +85,5 @@ private fun Context.openListenerSettings() {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun MainScreenPreview() {
-  AudioHelperTheme { MainScreen(hasAccess = false, onOpenSettings = {}) }
+  DuckDodgeTheme { MainScreen(hasAccess = false, onOpenSettings = {}) }
 }

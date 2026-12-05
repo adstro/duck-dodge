@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Audio Helper</string>
+    <string name="app_name">Duck Dodge</string>
     <string name="explanation">While music, video, or podcasts play, notifications no longer lower or pause them. Each notification\'s sound still plays, mixed over your media at media volume.</string>
     <string name="status_active">Active. Media keeps playing at full volume when notifications arrive.</string>
-    <string name="status_needs_access">Off. Audio Helper needs notification access to hear when notifications arrive.</string>
+    <string name="status_needs_access">Off. Duck Dodge needs notification access to hear when notifications arrive.</string>
     <string name="grant_access">Grant notification access</string>
     <string name="manage_access">Manage notification access</string>
 </resources>

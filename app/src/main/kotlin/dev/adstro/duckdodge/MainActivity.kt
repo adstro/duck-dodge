@@ -1,4 +1,4 @@
-package com.adstro.audiohelper
+package dev.adstro.duckdodge
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.adstro.audiohelper.ui.main.MainScreen
-import com.adstro.audiohelper.ui.theme.AudioHelperTheme
+import dev.adstro.duckdodge.ui.main.MainScreen
+import dev.adstro.duckdodge.ui.theme.DuckDodgeTheme
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
 
     enableEdgeToEdge()
     setContent {
-      AudioHelperTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainScreen() } }
+      DuckDodgeTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainScreen() } }
     }
   }
 }

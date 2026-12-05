@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-  namespace = "com.adstro.audiohelper"
+  namespace = "dev.adstro.duckdodge"
   compileSdk = 37
   defaultConfig {
-    applicationId = "com.adstro.audiohelper"
+    applicationId = "dev.adstro.duckdodge"
     minSdk = 29
     targetSdk = 37
     versionCode = 1

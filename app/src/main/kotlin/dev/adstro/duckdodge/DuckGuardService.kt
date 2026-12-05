@@ -1,4 +1,4 @@
-package com.adstro.audiohelper
+package dev.adstro.duckdodge
 
 import android.app.Notification
 import android.app.NotificationManager

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.adstro.audiohelper.ui.theme
+package dev.adstro.duckdodge.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

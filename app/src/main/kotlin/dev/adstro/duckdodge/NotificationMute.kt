@@ -1,4 +1,4 @@
-package com.adstro.audiohelper
+package dev.adstro.duckdodge
 
 import android.content.Context
 import android.media.AudioManager
