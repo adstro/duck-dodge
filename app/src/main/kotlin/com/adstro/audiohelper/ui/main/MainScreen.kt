@@ -1,105 +1,89 @@
 package com.adstro.audiohelper.ui.main
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.adstro.audiohelper.DuckGuardService
+import com.adstro.audiohelper.NotificationMute
 import com.adstro.audiohelper.R
-import com.adstro.audiohelper.data.DefaultDataRepository
 import com.adstro.audiohelper.ui.theme.AudioHelperTheme
 
 @Composable
-fun MainScreen(
-  onItemClick: (NavKey) -> Unit,
-  modifier: Modifier = Modifier,
-  viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
-) {
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  when (val state = uiState) {
-    MainScreenUiState.Loading -> {
-      Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-      ) {
-        CircularProgressIndicator()
-      }
-    }
-    is MainScreenUiState.Success -> {
-      MainScreen(data = state.data, modifier = modifier)
-    }
-    is MainScreenUiState.Error -> {
-      Text("Error loading data: ${state.throwable.message}")
-    }
+fun MainScreen(modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  var hasAccess by remember { mutableStateOf(false) }
+  LifecycleResumeEffect(Unit) {
+    hasAccess = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    // Access revoked while the process was dead leaves no listener to restore the stream.
+    if (!hasAccess) NotificationMute.reconcile(context, mediaPlaying = false)
+    onPauseOrDispose {}
   }
+  MainScreen(hasAccess = hasAccess, onOpenSettings = { context.openListenerSettings() }, modifier = modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
-  Scaffold(
-    modifier = modifier,
-    topBar = {
-      CenterAlignedTopAppBar(
-        title = { Text(stringResource(R.string.app_name)) },
-        colors = TopAppBarDefaults.topAppBarColors(
-          containerColor = MaterialTheme.colorScheme.primaryContainer,
-          titleContentColor = MaterialTheme.colorScheme.primary
-        )
-      )
-    }
-  ) { innerPadding ->
-
-    // App Content
-
+internal fun MainScreen(hasAccess: Boolean, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+  Scaffold(modifier = modifier, topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) {
+    innerPadding ->
     Column(
-      modifier = Modifier.padding(innerPadding),
-      verticalArrangement = Arrangement.spacedBy(8.dp)
+      modifier = Modifier.padding(innerPadding).padding(24.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      data.forEach { Greeting(it) }
-      Button(
-        modifier = Modifier.padding(24.dp, 24.dp),
-        onClick = { /* Button clicked */ }
-      ) {
-        Text("OK")
+      Text(stringResource(R.string.explanation), style = MaterialTheme.typography.bodyLarge)
+      Text(
+        stringResource(if (hasAccess) R.string.status_active else R.string.status_needs_access),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      if (hasAccess) {
+        OutlinedButton(onClick = onOpenSettings) { Text(stringResource(R.string.manage_access)) }
+      } else {
+        Button(onClick = onOpenSettings) { Text(stringResource(R.string.grant_access)) }
       }
-
-      // TODO: Extend app UI with more Jetpack Compose UI elements here
-
     }
   }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-  Text(
-    text = "Hello $name !",
-    modifier = modifier.padding(16.dp, 16.dp),
-    style = MaterialTheme.typography.bodyLarge
-  )
+private fun Context.openListenerSettings() {
+  val intent =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+        .putExtra(
+          Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+          ComponentName(this, DuckGuardService::class.java).flattenToString(),
+        )
+    } else {
+      Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    }
+  startActivity(intent)
 }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun MainScreenPreview() {
-  AudioHelperTheme { MainScreen(listOf("Android")) }
+private fun MainScreenPreview() {
+  AudioHelperTheme { MainScreen(hasAccess = false, onOpenSettings = {}) }
 }
-
