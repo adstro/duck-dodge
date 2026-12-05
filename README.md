@@ -56,4 +56,4 @@ For example, `com.spotify.music` is Spotify. With Duck Dodge off, the script rep
 
 ## License
 
-Copyright 2026 Adam Stroud. Licensed under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Adam Stroud. Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attributions.

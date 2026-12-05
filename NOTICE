@@ -1,0 +1,8 @@
+Duck Dodge
+Copyright 2026 Adam Stroud
+
+This product is licensed under the Apache License, Version 2.0. See LICENSE.
+
+The theme files in app/src/main/kotlin/dev/adstro/duckdodge/ui/theme/ come from
+the Android Studio project template, Copyright 2026 The Android Open Source
+Project, also licensed under the Apache License, Version 2.0.
